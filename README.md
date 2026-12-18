@@ -1,3 +1,32 @@
+
+# What is this repo?
+
+This is a patch of [SwiftCrossUI](https://github.com/moreSwift/swift-cross-ui) to enable building on FreeBSD.
+The only change required is to not use `swift-mutex` indiscriminately, rather only on Apple platforms, where the backwards-compatibility is actually beneficial. To minimize changes to the code, I created a trivial package `MutexCompat` which conditionally imports either `Mutex` from `swift-mutex` or `Synchronization` from the stdlib, depending on whether or not the project is being compiled on an Apple platform.
+
+All 
+
+```swift
+import Mutex
+```
+
+occurences were replaced by
+
+```swift
+import MutexCompat
+```
+
+For building on FreeBSD, passing `-DHAVE_UNISTD_H` to `zlib` is necessary. For the build to work, thus, pass `-Xcc -DHAVE_UNISTD_H=1` to `swift build`.
+
+The fix to make zlib work without adjustments on FreeBSD would be just one line.
+
+## What about the examples?
+
+Most examples build, but not all of them, notably not those which require an additional dependency incompatible with FreeBSD.
+
+
+# Original Readme
+
 <p align="center">
     <img width="100%" src="banner.png">
 </p>
